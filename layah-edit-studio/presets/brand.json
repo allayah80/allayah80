@@ -1,0 +1,10 @@
+{
+  "_help": "Your personal brand. Leave handle empty to hide it. Colors here override preset accents only if override_accent is true.",
+  "name": "Layah",
+  "handle": "",
+  "tagline": "",
+  "logo": "",
+  "override_accent": false,
+  "accent": "#FFC93C",
+  "show_lower_third": true
+}

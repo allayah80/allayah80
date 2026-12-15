@@ -1,0 +1,87 @@
+{
+  "id": "storytime",
+  "name": "Storytime",
+  "description": "Natural jump cuts, emotional emphasis, subtle zooms and conversational captions.",
+  "keywords": [
+    "story",
+    "happened",
+    "told",
+    "said",
+    "remember",
+    "when",
+    "crazy",
+    "then",
+    "literally",
+    "friend",
+    "mom",
+    "boyfriend",
+    "girlfriend",
+    "walked",
+    "called",
+    "never",
+    "felt",
+    "ex",
+    "date",
+    "night",
+    "yesterday",
+    "years"
+  ],
+  "theme": {
+    "accent": "#FF7AA2",
+    "accent_text": "#2A0611",
+    "card_bg": "#FFFFFF",
+    "card_text": "#151515",
+    "card_muted": "#6A6A6A",
+    "radius": 28,
+    "style": "solid"
+  },
+  "captions": {
+    "weight": "ExtraBold",
+    "case": "sentence",
+    "size": 81,
+    "highlight": "active",
+    "max_words": 3,
+    "max_chars": 20,
+    "y": 0.7,
+    "animation": "pop"
+  },
+  "cuts": {
+    "max_pause": 0.4,
+    "sentence_pause": 0.26,
+    "word_pause": 0.1,
+    "filler_level": "standard",
+    "remove_retakes": true
+  },
+  "zoom": {
+    "punch_in": 1.1,
+    "punch_every": 2,
+    "emphasis_push": 0.05
+  },
+  "graphics": {
+    "enabled": [
+      "hook_title",
+      "callout",
+      "cta",
+      "broll",
+      "progress"
+    ],
+    "per_minute": 3
+  },
+  "color": {
+    "contrast": 1.05,
+    "saturation": 1.06,
+    "warmth": 0.02,
+    "sharpen": 0.25
+  },
+  "hashtags": [
+    "storytime",
+    "story",
+    "relatable"
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "true_peak": -1.5,
+    "music_volume_db": -24
+  },
+  "_hashtags_help": "'tag|word' means: only use #tag when the transcript contains 'word'."
+}

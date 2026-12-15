@@ -1,0 +1,34 @@
+{
+  "_help": "Caption spelling fixes applied automatically (case-insensitive whole words/phrases). Add your own names and brands here.",
+  "replacements": {
+    "capcut": "CapCut",
+    "tiktok": "TikTok",
+    "tik tok": "TikTok",
+    "youtube": "YouTube",
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "macbook": "MacBook",
+    "chatgpt": "ChatGPT",
+    "chat gpt": "ChatGPT",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "ai": "AI",
+    "premiere pro": "Premiere Pro",
+    "airpods": "AirPods",
+    "wifi": "Wi-Fi",
+    "layah": "Layah",
+    "ok": "okay"
+  },
+  "known_words": [
+    "Layah",
+    "CapCut",
+    "TikTok",
+    "ChatGPT",
+    "Remotion",
+    "Shorts",
+    "Reels",
+    "1080p",
+    "4K",
+    "fyp"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "product-review",
+  "name": "Product Review",
+  "description": "Product close-ups, feature highlights, price displays, pros and cons, and demonstrations.",
+  "keywords": [
+    "review",
+    "worth",
+    "bought",
+    "pros",
+    "cons",
+    "quality",
+    "price",
+    "battery",
+    "build",
+    "compared",
+    "honest",
+    "verdict",
+    "feature",
+    "features",
+    "camera",
+    "design",
+    "months",
+    "unboxing",
+    "recommend",
+    "downside",
+    "rating"
+  ],
+  "theme": {
+    "accent": "#FFC93C",
+    "accent_text": "#1E1600",
+    "card_bg": "#FFFFFF",
+    "card_text": "#111111",
+    "card_muted": "#5B6270",
+    "radius": 26,
+    "style": "solid"
+  },
+  "captions": {
+    "weight": "Black",
+    "case": "sentence",
+    "size": 84,
+    "highlight": "keywords",
+    "max_words": 4,
+    "max_chars": 22,
+    "y": 0.705,
+    "animation": "pop"
+  },
+  "cuts": {
+    "max_pause": 0.34,
+    "sentence_pause": 0.2,
+    "word_pause": 0.08,
+    "filler_level": "standard",
+    "remove_retakes": true
+  },
+  "zoom": {
+    "punch_in": 1.08,
+    "punch_every": 2,
+    "emphasis_push": 0.03
+  },
+  "graphics": {
+    "enabled": [
+      "hook_title",
+      "lower_third",
+      "callout",
+      "steps",
+      "price",
+      "stat",
+      "product",
+      "comparison",
+      "checklist",
+      "cta",
+      "broll",
+      "screenshot",
+      "progress"
+    ],
+    "per_minute": 7
+  },
+  "color": {
+    "contrast": 1.06,
+    "saturation": 1.07,
+    "warmth": 0.01,
+    "sharpen": 0.35
+  },
+  "hashtags": [
+    "review",
+    "honestreview",
+    "productreview",
+    "worthit|worth"
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "true_peak": -1.5,
+    "music_volume_db": -24
+  },
+  "_hashtags_help": "'tag|word' means: only use #tag when the transcript contains 'word'."
+}

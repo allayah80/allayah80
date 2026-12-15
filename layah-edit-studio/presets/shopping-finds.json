@@ -1,0 +1,99 @@
+{
+  "id": "shopping-finds",
+  "name": "Shopping Finds",
+  "description": "Product overlays, price tags, feature comparisons and upbeat pacing.",
+  "keywords": [
+    "amazon",
+    "target",
+    "walmart",
+    "found",
+    "finds",
+    "buy",
+    "bought",
+    "deal",
+    "sale",
+    "cart",
+    "dollars",
+    "cheap",
+    "link",
+    "haul",
+    "must",
+    "under",
+    "dupe",
+    "obsessed",
+    "only",
+    "store",
+    "shop",
+    "shopping",
+    "price"
+  ],
+  "theme": {
+    "accent": "#FF5C8A",
+    "accent_text": "#FFFFFF",
+    "card_bg": "#FFFFFF",
+    "card_text": "#16121A",
+    "card_muted": "#6B6470",
+    "radius": 28,
+    "style": "solid"
+  },
+  "captions": {
+    "weight": "Black",
+    "case": "sentence",
+    "size": 84,
+    "highlight": "active",
+    "max_words": 3,
+    "max_chars": 20,
+    "y": 0.7,
+    "animation": "pop"
+  },
+  "cuts": {
+    "max_pause": 0.28,
+    "sentence_pause": 0.16,
+    "word_pause": 0.06,
+    "filler_level": "standard",
+    "remove_retakes": true
+  },
+  "zoom": {
+    "punch_in": 1.1,
+    "punch_every": 1,
+    "emphasis_push": 0.04
+  },
+  "graphics": {
+    "enabled": [
+      "hook_title",
+      "lower_third",
+      "callout",
+      "steps",
+      "price",
+      "stat",
+      "product",
+      "comparison",
+      "checklist",
+      "cta",
+      "broll",
+      "screenshot",
+      "progress"
+    ],
+    "per_minute": 9
+  },
+  "color": {
+    "contrast": 1.06,
+    "saturation": 1.09,
+    "warmth": 0.015,
+    "sharpen": 0.35
+  },
+  "hashtags": [
+    "shoppingfinds",
+    "musthaves",
+    "founditonamazon|amazon",
+    "amazonfinds|amazon",
+    "targetfinds|target",
+    "dealsoftheday|deal"
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "true_peak": -1.5,
+    "music_volume_db": -24
+  },
+  "_hashtags_help": "'tag|word' means: only use #tag when the transcript contains 'word'."
+}

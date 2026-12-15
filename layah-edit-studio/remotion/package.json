@@ -1,0 +1,23 @@
+{
+  "name": "layah-edit-studio-graphics",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion motion graphics for The Layah Edit Studio (transparent overlay renderer).",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render-overlay": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}

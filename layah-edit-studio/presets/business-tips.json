@@ -1,0 +1,99 @@
+{
+  "id": "business-tips",
+  "name": "Business Tips",
+  "description": "Checklists, diagrams, statistics, step-by-step graphics and actionable takeaways.",
+  "keywords": [
+    "business",
+    "money",
+    "clients",
+    "client",
+    "revenue",
+    "profit",
+    "sales",
+    "marketing",
+    "brand",
+    "customers",
+    "income",
+    "entrepreneur",
+    "strategy",
+    "growth",
+    "invoice",
+    "pricing",
+    "followers",
+    "content",
+    "offer",
+    "small",
+    "side",
+    "hustle",
+    "tips",
+    "mistake",
+    "mistakes"
+  ],
+  "theme": {
+    "accent": "#34D399",
+    "accent_text": "#03241A",
+    "card_bg": "#FFFFFF",
+    "card_text": "#0F172A",
+    "card_muted": "#64748B",
+    "radius": 20,
+    "style": "solid"
+  },
+  "captions": {
+    "weight": "Black",
+    "case": "sentence",
+    "size": 81,
+    "highlight": "keywords",
+    "max_words": 4,
+    "max_chars": 22,
+    "y": 0.705,
+    "animation": "pop"
+  },
+  "cuts": {
+    "max_pause": 0.32,
+    "sentence_pause": 0.2,
+    "word_pause": 0.08,
+    "filler_level": "standard",
+    "remove_retakes": true
+  },
+  "zoom": {
+    "punch_in": 1.07,
+    "punch_every": 2,
+    "emphasis_push": 0.03
+  },
+  "graphics": {
+    "enabled": [
+      "hook_title",
+      "lower_third",
+      "callout",
+      "steps",
+      "price",
+      "stat",
+      "product",
+      "comparison",
+      "checklist",
+      "cta",
+      "broll",
+      "screenshot",
+      "progress"
+    ],
+    "per_minute": 7
+  },
+  "color": {
+    "contrast": 1.06,
+    "saturation": 1.04,
+    "warmth": 0.0,
+    "sharpen": 0.3
+  },
+  "hashtags": [
+    "businesstips",
+    "smallbusiness|small",
+    "entrepreneur",
+    "marketingtips|marketing"
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "true_peak": -1.5,
+    "music_volume_db": -24
+  },
+  "_hashtags_help": "'tag|word' means: only use #tag when the transcript contains 'word'."
+}

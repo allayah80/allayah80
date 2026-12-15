@@ -1,0 +1,19 @@
+# Your media and renders stay local (folders are kept via .gitkeep)
+input/*
+previews/*
+output/*
+projects/*
+transcripts/*
+assets/b-roll/*
+assets/product-images/*
+assets/screenshots/*
+assets/music/*
+assets/sound-effects/*
+assets/logos/*
+!**/.gitkeep
+tests/.voices/
+remotion/node_modules/
+remotion/out/
+__pycache__/
+*.pyc
+.DS_Store

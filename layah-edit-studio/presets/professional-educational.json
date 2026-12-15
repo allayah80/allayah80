@@ -1,0 +1,88 @@
+{
+  "id": "professional-educational",
+  "name": "Professional Educational",
+  "description": "Minimalist graphics, polished typography and understated transitions.",
+  "keywords": [
+    "learn",
+    "explain",
+    "research",
+    "study",
+    "understand",
+    "concept",
+    "important",
+    "definition",
+    "example",
+    "process",
+    "because",
+    "therefore",
+    "framework",
+    "lesson",
+    "course",
+    "teach",
+    "science",
+    "history",
+    "principle"
+  ],
+  "theme": {
+    "accent": "#8AB4FF",
+    "accent_text": "#0A1630",
+    "card_bg": "#FFFFFF",
+    "card_text": "#111827",
+    "card_muted": "#6B7280",
+    "radius": 16,
+    "style": "minimal"
+  },
+  "captions": {
+    "weight": "ExtraBold",
+    "case": "sentence",
+    "size": 77,
+    "highlight": "keywords",
+    "max_words": 5,
+    "max_chars": 24,
+    "y": 0.71,
+    "animation": "fade"
+  },
+  "cuts": {
+    "max_pause": 0.42,
+    "sentence_pause": 0.26,
+    "word_pause": 0.1,
+    "filler_level": "light",
+    "remove_retakes": true
+  },
+  "zoom": {
+    "punch_in": 1.05,
+    "punch_every": 3,
+    "emphasis_push": 0.02
+  },
+  "graphics": {
+    "enabled": [
+      "lower_third",
+      "callout",
+      "steps",
+      "stat",
+      "comparison",
+      "checklist",
+      "screenshot",
+      "broll",
+      "progress"
+    ],
+    "per_minute": 4
+  },
+  "color": {
+    "contrast": 1.04,
+    "saturation": 1.02,
+    "warmth": 0.0,
+    "sharpen": 0.25
+  },
+  "hashtags": [
+    "education",
+    "learnontiktok",
+    "explained|explain"
+  ],
+  "audio": {
+    "target_lufs": -14,
+    "true_peak": -1.5,
+    "music_volume_db": -24
+  },
+  "_hashtags_help": "'tag|word' means: only use #tag when the transcript contains 'word'."
+}

@@ -1,0 +1,204 @@
+{
+  "_help": "Copy any of these into a project's edit_plan.json 'graphics' list. start/end are seconds in the EDITED video. Give each a unique id.",
+  "examples": [
+    {
+      "id": "x01",
+      "type": "callout",
+      "start": 4.0,
+      "end": 6.5,
+      "zone": "middle",
+      "props": {
+        "text": "THE HARD WAY"
+      }
+    },
+    {
+      "id": "x02",
+      "type": "price",
+      "start": 8.0,
+      "end": 10.5,
+      "zone": "middle",
+      "props": {
+        "amount": "$49",
+        "per": "/year",
+        "label": "Pro version"
+      },
+      "needs_verification": true
+    },
+    {
+      "id": "x03",
+      "type": "steps",
+      "start": 12.0,
+      "end": 14.0,
+      "zone": "middle",
+      "props": {
+        "number": 1,
+        "total": 3,
+        "text": "Import your clip"
+      }
+    },
+    {
+      "id": "x04",
+      "type": "stat",
+      "start": 15.0,
+      "end": 18.0,
+      "zone": "middle",
+      "props": {
+        "value": "40%",
+        "label": "of my editing time saved",
+        "source": "my own tracking"
+      },
+      "needs_verification": true
+    },
+    {
+      "id": "x05",
+      "type": "comparison",
+      "start": 19.0,
+      "end": 22.0,
+      "zone": "middle",
+      "props": {
+        "left": "CapCut",
+        "right": "Premiere",
+        "left_note": "Free",
+        "right_note": "$22.99/mo"
+      }
+    },
+    {
+      "id": "x06",
+      "type": "checklist",
+      "start": 23.0,
+      "end": 27.0,
+      "zone": "middle",
+      "props": {
+        "title": "Before you post",
+        "items": [
+          {
+            "text": "Captions on",
+            "ok": true
+          },
+          {
+            "text": "No dead air",
+            "ok": true
+          },
+          {
+            "text": "Long intro",
+            "ok": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "x07",
+      "type": "product",
+      "start": 28.0,
+      "end": 31.0,
+      "zone": "middle",
+      "props": {
+        "name": "Clip Studio",
+        "image": "assets/product-images/clip-studio.png",
+        "price": "$0"
+      }
+    },
+    {
+      "id": "x08",
+      "type": "screenshot",
+      "start": 32.0,
+      "end": 36.0,
+      "zone": "middle",
+      "props": {
+        "src": "assets/screenshots/export-settings.png",
+        "caption": "Export settings",
+        "annotations": [
+          {
+            "type": "circle",
+            "x": 0.5,
+            "y": 0.62,
+            "w": 0.5,
+            "h": 0.12
+          },
+          {
+            "type": "arrow",
+            "x": 0.2,
+            "y": 0.5,
+            "angle": 20,
+            "length": 140
+          }
+        ]
+      }
+    },
+    {
+      "id": "x09",
+      "type": "broll",
+      "start": 37.0,
+      "end": 39.5,
+      "zone": "full",
+      "props": {
+        "src": "assets/b-roll/desk-setup.mp4",
+        "is_video": true,
+        "trim_start": 2.0
+      }
+    },
+    {
+      "id": "x10",
+      "type": "lower_third",
+      "start": 2.0,
+      "end": 5.0,
+      "zone": "middle",
+      "props": {
+        "name": "Layah",
+        "subtitle": "Editing tips"
+      }
+    },
+    {
+      "id": "x11",
+      "type": "cta",
+      "start": 40.0,
+      "end": 43.0,
+      "zone": "middle",
+      "props": {
+        "text": "Follow for part 2"
+      }
+    },
+    {
+      "id": "x12",
+      "type": "chart",
+      "start": 44.0,
+      "end": 48.0,
+      "zone": "middle",
+      "props": {
+        "title": "Hours editing per week",
+        "data": [
+          {
+            "label": "Before",
+            "value": 10
+          },
+          {
+            "label": "After",
+            "value": 5
+          }
+        ],
+        "unit": "h",
+        "source": "my calendar"
+      },
+      "needs_verification": true
+    },
+    {
+      "id": "x13",
+      "type": "arrow",
+      "start": 49.0,
+      "end": 51.0,
+      "zone": "custom",
+      "props": {
+        "x": 700,
+        "y": 1000,
+        "angle": 135,
+        "length": 160,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 1080,
+          "h": 1920
+        }
+      }
+    }
+  ]
+}
