@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import ImageFont
 
 from .common import PRESETS, font_path, read_json
-from .planner import EMPHASIS, STOP, norm
+from .planner import EMPHASIS, FILLERS_ALWAYS, STOP, norm
 
 
 def _ass_color(hex_color: str, alpha=0) -> str:
@@ -71,10 +71,20 @@ def caption_words(words, rm, sents, tl, plan):
             continue
         w = words[i]
         text = w["text"].strip()
-        if i not in first_in_sentence and text[:1].isupper() and text[1:2].islower() and \
+        prev_ends = i > 0 and words[i - 1]["text"].strip().endswith((".", "!", "?"))
+        if i > 0 and not prev_ends and text[:1].isupper() and text[1:2].islower() and \
                 (norm(text) in lower_seen or norm(text) in STOP) and norm(text) not in ("i", "i'm", "i'll", "i've", "i'd"):
             text = text[:1].lower() + text[1:]
-        out.append({"text": _apply_case(text, 0 if i in first_in_sentence else 1), "start": w["start"], "end": w["end"],
+        if text.startswith("-") and out and out[-1]["src"][-1] == i - 1:  # "add -on" -> "add-on"
+            out[-1].update(text=out[-1]["text"] + text, end=w["end"], src=out[-1]["src"] + [i],
+                           end_sentence=text.endswith((".", "!", "?")), comma=text.endswith(","))
+            j += 1
+            continue
+        if text.endswith(",") and i + 1 < len(words) and i + 1 in rm and \
+                norm(words[i + 1]["text"]) in FILLERS_ALWAYS | {"um", "uh", "like"}:
+            text = text[:-1]  # "some, um, bookmarks" -> "some bookmarks"
+        cap_first = i in first_in_sentence and (i == 0 or prev_ends or text[:1].isupper() and norm(text) not in lower_seen)
+        out.append({"text": _apply_case(text, 0 if cap_first else 1), "start": w["start"], "end": w["end"],
                     "first": i in first_in_sentence, "src": [i],
                     "end_sentence": text.endswith((".", "!", "?")), "comma": text.endswith(",")})
         j += 1

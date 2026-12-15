@@ -178,14 +178,21 @@ def _removed_summary(words, rm, segments, duration):
 # ---------------------------------------------------------------- captions from plan
 
 def caption_inputs(plan):
-    """Words and sentences for captions: words whose midpoint survives the cut, minus pure fillers."""
+    """Words and sentences for captions: words that survive the cut, minus removed fillers and retakes."""
     tr = read_json(ROOT / plan["transcript"])
     words = tr["words"]
     segs = plan["segments"]
 
+    cut_out = {round(r["start"], 2) for r in (plan.get("removed") or {}).get("items", [])}
+
     def kept(w):
+        # Words the plan removed (fillers, retakes) stay out. Any other word that reaches into kept
+        # video is shown: Whisper often stretches a word across a pause that was trimmed.
+        if round(w["start"], 2) in cut_out:
+            return False
         mid = (w["start"] + w["end"]) / 2
-        return any(s["start"] <= mid <= s["end"] for s in segs)
+        return any(s["start"] <= mid <= s["end"] or (w["start"] < s["end"] - 0.05 and w["end"] > s["start"] + 0.05)
+                   for s in segs)
 
     rm = {i for i, w in enumerate(words) if not kept(w) or pl.norm(w["text"]) in pl.FILLERS_ALWAYS}
     return words, rm, pl.split_sentences(words), pl.Timeline(segs)
