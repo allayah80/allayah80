@@ -142,36 +142,52 @@ def _snap_min(env, t, lo, hi, hop=0.01):
     return k * hop
 
 
+MIN_CUT = 0.35  # removing less than this makes a visible/audible stutter, so it isn't worth a cut
+
+
 def build_segments(words, rm, cuts_cfg, duration, fps, env=None, keep_regions=()):
-    """Kept time ranges in source seconds."""
+    """Kept time ranges in source seconds.
+
+    Editing rules that keep speech natural:
+    - between sentences, pauses longer than max_pause are shortened to a breath (sentence_pause)
+    - inside a sentence, only clearly long pauses (> mid_pause) are shortened, to word_pause
+    - the kept pause is split ~60/40 around the cut so the end of one word and the run-up to the
+      next both survive
+    - removed fillers/retakes are cut out with the same breathing room
+    """
     pre, post = 0.06, 0.09
     kept = [i for i in range(len(words)) if i not in rm]
     if not kept:
         return [{"start": 0.0, "end": duration}]
     max_pause = cuts_cfg["max_pause"]
+    mid_pause = max(cuts_cfg.get("mid_pause", 0.0), max_pause * 1.8, 0.55)
+    lead = {kept[0]: pre}
     ivs = []
     for k, i in enumerate(kept):
         w = words[i]
-        s, e = w["start"] - pre, w["end"] + post
+        e = w["end"] + post
         if k + 1 < len(kept):
             j = kept[k + 1]
             nxt = words[j]
             gap = nxt["start"] - w["end"]
             contiguous = (j == i + 1)
-            if contiguous and gap <= max_pause:
+            sentence_end = w["text"].endswith((".", "!", "?"))
+            limit = max_pause if sentence_end else mid_pause
+            if contiguous and gap <= limit:
                 e = nxt["start"] - pre  # keep the natural pause, it will merge
+                lead[j] = pre
             else:
-                sentence_end = w["text"].endswith((".", "!", "?"))
                 breath = cuts_cfg["sentence_pause"] if sentence_end else cuts_cfg["word_pause"]
-                breath = min(breath, max(gap - pre - post, 0))
-                e = w["end"] + post + breath * 0.6
-        ivs.append([max(0.0, s), min(duration, e)])
+                breath = min(breath, max(gap, 0))
+                e = w["end"] + max(post, breath * 0.6)
+                lead[j] = max(pre, breath * 0.4)
+        ivs.append([max(0.0, w["start"] - lead.get(i, pre)), min(duration, e)])
     for s, e in keep_regions:  # audible audio without transcript: keep it, never cut blind
         ivs.append([max(0.0, s - 0.05), min(duration, e + 0.05)])
     ivs.sort()
     merged = [ivs[0]]
     for s, e in ivs[1:]:
-        if s <= merged[-1][1] + 0.2:  # tiny gaps make glitchy jump cuts: keep them
+        if s <= merged[-1][1] + MIN_CUT:  # tiny cuts stutter: keep the moment instead
             merged[-1][1] = max(merged[-1][1], e)
         else:
             merged.append([s, e])

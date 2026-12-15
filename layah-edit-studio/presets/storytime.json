@@ -47,8 +47,8 @@
   },
   "cuts": {
     "max_pause": 0.4,
-    "sentence_pause": 0.26,
-    "word_pause": 0.1,
+    "sentence_pause": 0.38,
+    "word_pause": 0.2,
     "filler_level": "standard",
     "remove_retakes": true
   },

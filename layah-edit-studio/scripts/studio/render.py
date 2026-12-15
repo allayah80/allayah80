@@ -106,6 +106,7 @@ def render_base(plan, proj: Path, src: Path, look: dict, jobs=2) -> Path:
     anchor = (min(max((face[0] + face[2]) / 2 / W, 0.25), 0.75), min(max((face[1] + face[3]) / 2 / H, 0.2), 0.6))
     grade = grade_filter(plan["color"], look) if plan["color"].get("enabled", True) else ""
     has_audio = plan["source_info"]["has_audio"]
+    handles = [None] * len(segs)
 
     def one(k):
         seg = segs[k]
@@ -120,38 +121,85 @@ def render_base(plan, proj: Path, src: Path, look: dict, jobs=2) -> Path:
                  _zoom_chain(seg, W, H, anchor, fps, n), grade, f"fps={fps},format=yuv420p,setsar=1",
                  "setpts=N/FRAME_RATE/TB"]
         vchain = ",".join(p for p in parts if p)
+        # Audio carries a short handle of extra source sound on both sides so joins can crossfade.
+        hpre = min(XFADE, off)
+        hpost = min(XFADE, max(0.0, plan["source_info"]["duration"] - seg["end"]))
+        lead = int(round(hpre * 48000))
+        tail = int(round(hpost * 48000))
+        handles[k] = (lead, tail)
+        total_s = lead + samples + tail
         if has_audio:
-            achain = (f"atrim=start={off:.5f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,"
-                      f"apad,atrim=end_sample={samples},asetpts=N/SR/TB,afade=t=in:d=0.008,"
-                      f"afade=t=out:st={max(exact - 0.012, 0):.5f}:d=0.012")
+            achain = (f"atrim=start={off - lead / 48000:.6f},asetpts=PTS-STARTPTS,aresample=48000,"
+                      f"aformat=channel_layouts=stereo,apad,atrim=end_sample={total_s},asetpts=N/SR/TB")
             fc = f"[0:v]{vchain}[v];[0:a]{achain}[a]"
         else:
-            fc = f"[0:v]{vchain}[v];anullsrc=r=48000:cl=stereo,atrim=end_sample={samples}[a]"
+            fc = f"[0:v]{vchain}[v];anullsrc=r=48000:cl=stereo,atrim=end_sample={total_s}[a]"
         out = seg_dir / f"seg_{k:04d}.mkv"
         wav = seg_dir / f"seg_{k:04d}.wav"
         run(["ffmpeg", "-y", "-ss", f"{coarse:.4f}", "-t", f"{off + exact + 0.5:.4f}", "-i", src,
              "-filter_complex", fc, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-crf", "14",
              "-preset", "veryfast", "-g", "30", out,
              "-map", "[a]", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", wav])
-        _fit_wav(wav, samples)
-        return out
+        _fit_wav(wav, total_s)
+        return out, samples
 
     log(f"Cutting and grading {len(segs)} segments ...")
     with ThreadPoolExecutor(max_workers=jobs) as ex:
-        files = list(ex.map(one, range(len(segs))))
+        results = list(ex.map(one, range(len(segs))))
+    files = [r[0] for r in results]
     lst = seg_dir / "list.txt"
     lst.write_text("".join(f"file '{f.name}'\n" for f in files))
     base = proj / "work" / "base.mkv"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", base])
-    # Join segment audio sample-exactly so sound stays locked to picture across every cut.
-    with wave.open(str(proj / "work" / "base_audio.wav"), "wb") as out:
+    _join_audio([f.with_suffix(".wav") for f in files], [r[1] for r in results], handles,
+                proj / "work" / "base_audio.wav")
+    return base
+
+
+XFADE = 0.03  # half-length of the crossfade at each cut (60 ms total): seamless, sync unchanged
+
+
+def _join_audio(wavs, nominal, handles, out_path: Path):
+    """Join segment audio sample-exactly with an equal-power crossfade centred on every cut.
+
+    Each segment WAV is [lead handle][nominal samples][tail handle]. The output length is exactly
+    the sum of the nominal lengths, so sound stays locked to the picture; the handles only supply
+    the overlapping sound for the crossfade, so no join clicks or sounds clipped.
+    """
+    import numpy as np
+    total = int(sum(nominal))
+    mix = np.zeros((total, 2), dtype=np.float64)
+    starts = np.concatenate([[0], np.cumsum(nominal)[:-1]]).astype(int)
+    n = len(wavs)
+    # half-width of each cut's crossfade, limited by the handles available on both sides
+    half = [min(handles[c][1], handles[c + 1][0], nominal[c] // 2, nominal[c + 1] // 2) for c in range(n - 1)]
+    edge = int(0.008 * 48000)
+    for k, path in enumerate(wavs):
+        with wave.open(str(path)) as w:
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float64)
+        lead, tail = handles[k]
+        a = lead - (half[k - 1] if k > 0 else 0)
+        b = lead + nominal[k] + (half[k] if k < n - 1 else 0)
+        piece = x[a:b].copy()
+        env = np.ones(len(piece))
+        if k > 0 and half[k - 1] > 0:
+            m = 2 * half[k - 1]
+            env[:m] = np.sin(np.linspace(0, np.pi / 2, m))
+        elif k == 0:
+            env[:edge] = np.linspace(0, 1, edge)
+        if k < n - 1 and half[k] > 0:
+            m = 2 * half[k]
+            env[-m:] *= np.cos(np.linspace(0, np.pi / 2, m))
+        elif k == n - 1:
+            env[-edge:] *= np.linspace(1, 0, edge)
+        pos = starts[k] - (half[k - 1] if k > 0 else 0)
+        mix[pos:pos + len(piece)] += piece * env[:, None]
+    data = np.clip(np.round(mix), -32768, 32767).astype("<i2").tobytes()
+    with wave.open(str(out_path), "wb") as out:
         out.setnchannels(2)
         out.setsampwidth(2)
         out.setframerate(48000)
-        for f in files:
-            with wave.open(str(f.with_suffix(".wav"))) as w:
-                out.writeframes(w.readframes(w.getnframes()))
-    return base
+        out.writeframes(data)
 
 
 def _fit_wav(path: Path, samples: int):
