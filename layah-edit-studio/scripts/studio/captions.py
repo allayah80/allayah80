@@ -46,6 +46,9 @@ def caption_words(words, rm, sents, tl, plan):
         k = [i for i in idx if i not in rm]
         if k:
             first_in_sentence.add(k[0])
+    # Whisper sometimes capitalizes a word mid-sentence ("the Photo strip"): lowercase it when the
+    # same word is written lowercase elsewhere or is a common little word. Names stay as they are.
+    lower_seen = {norm(w["text"]) for w in words if w["text"].strip()[:1].islower()}
     out = []
     kept = [i for i in range(len(words)) if i not in rm]
     j = 0
@@ -68,6 +71,9 @@ def caption_words(words, rm, sents, tl, plan):
             continue
         w = words[i]
         text = w["text"].strip()
+        if i not in first_in_sentence and text[:1].isupper() and text[1:2].islower() and \
+                (norm(text) in lower_seen or norm(text) in STOP) and norm(text) not in ("i", "i'm", "i'll", "i've", "i'd"):
+            text = text[:1].lower() + text[1:]
         out.append({"text": _apply_case(text, 0 if i in first_in_sentence else 1), "start": w["start"], "end": w["end"],
                     "first": i in first_in_sentence, "src": [i],
                     "end_sentence": text.endswith((".", "!", "?")), "comma": text.endswith(",")})
@@ -78,6 +84,8 @@ def caption_words(words, rm, sents, tl, plan):
         c["display"] = c["display"].rstrip(".,;:") or c["text"]
         c["start_out"] = round(tl.to_out(c["start"]), 3)
         c["end_out"] = round(tl.to_out(c["end"]), 3)
+        if c["end_out"] - c["start_out"] < 0.1:  # Whisper timed it inside a trimmed pause; it's still said
+            c["end_out"] = round(min(c["start_out"] + 0.12, tl.duration), 3)
     out.sort(key=lambda c: c["start_out"])  # segments can be reordered (hook-first cold open)
     return [c for c in out if c["display"]]
 

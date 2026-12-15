@@ -122,11 +122,18 @@ def clip_words_to_speech(words, regions, slack=0.05):
     out = []
     for w in words:
         w = dict(w)
-        # only trim a stretched tail, to the end of the speech region the word starts in;
-        # never trim a word's beginning (soft first syllables are easy to lose)
-        home = [(a, b) for a, b in regions if a - 0.15 <= w["start"] < b]
-        if home:
-            e = min(w["end"], home[0][1] + slack)
+        # Only trim a stretched tail, to the end of the last speech region the word reaches into
+        # (Whisper sometimes starts a word early, so its real sound can sit in a later region:
+        # never cut that away). Never trim a word's beginning (soft first syllables are easy to lose).
+        reach = [(a, b) for a, b in regions if a - 0.15 <= w["start"] < b or w["start"] < a < w["end"] + 0.1]
+        if reach:
+            home = [r for r in reach if r[0] - 0.15 <= w["start"] < r[1]]
+            later = [r for r in reach if r[0] > w["start"]]
+            if home and later and home[0][1] - w["start"] < 0.2:
+                # the word "starts" in the last instant of the previous phrase: its sound is later
+                w["start"] = round(max(w["start"], later[0][0] - 0.03), 3)
+                w["end"] = round(max(w["end"], w["start"] + 0.12), 3)
+            e = min(w["end"], reach[-1][1] + slack)
             if e - w["start"] >= 0.08:
                 w["end"] = round(e, 3)
         out.append(w)
