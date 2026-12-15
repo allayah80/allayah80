@@ -37,9 +37,10 @@ def make_cover(plan, clean: Path, out_dir: Path, slug: str):
     dur = plan["timeline_duration"]
     hook_end = min(dur * 0.4, 8.0)
     best = None
+    fixed = plan.get("social", {}).get("cover_time")  # seconds in the edited video, if chosen by hand
+    times = [fixed] if fixed is not None else [0.4 + (hook_end - 0.4) * k / 9 for k in range(10)]
     with tempfile.TemporaryDirectory() as td:
-        for k in range(10):
-            t = 0.4 + (hook_end - 0.4) * k / 9
+        for k, t in enumerate(times):
             p = Path(td) / f"c{k}.png"
             subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{t:.2f}", "-i", str(clean), "-frames:v", "1",
                             "-y", str(p)], capture_output=True)

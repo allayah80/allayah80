@@ -74,6 +74,7 @@ def analyze(video: Path, preset_id="auto", intensity="balanced", platform="verti
     rm = pl.mark_removals(words, sents, preset["cuts"]["filler_level"], preset["cuts"]["remove_retakes"])
     audio = decode_audio(video)
     env = energy_envelope(audio)
+    words = pl.clip_words_to_speech(words, pl.speech_regions(audio))  # for cutting only; captions use the transcript
     keep_regions = [(g["start"], g["end"]) for g in tr.get("untranscribed_audio", [])]
     if keep_cuts and old:
         segments = old["segments"]

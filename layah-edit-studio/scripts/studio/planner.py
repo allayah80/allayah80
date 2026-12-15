@@ -104,6 +104,35 @@ def mark_removals(words, sents, filler_level, remove_retakes):
 
 # ---------------------------------------------------------------- cuts
 
+def speech_regions(audio, rate=16000):
+    """Speech-only regions from Silero VAD (bundled with faster-whisper). Tells voice apart from
+    rustling, handling noise and room tone, which plain silence detection cannot."""
+    try:
+        from faster_whisper.vad import VadOptions, get_speech_timestamps
+    except ImportError:
+        return None
+    ts = get_speech_timestamps(audio, VadOptions(threshold=0.5, min_silence_duration_ms=250, speech_pad_ms=60))
+    return [(t["start"] / rate, t["end"] / rate) for t in ts]
+
+
+def clip_words_to_speech(words, regions, slack=0.05):
+    """Whisper often stretches a word across a pause; trim word edges to where speech is heard."""
+    if not regions:
+        return words
+    out = []
+    for w in words:
+        w = dict(w)
+        # only trim a stretched tail, to the end of the speech region the word starts in;
+        # never trim a word's beginning (soft first syllables are easy to lose)
+        home = [(a, b) for a, b in regions if a - 0.15 <= w["start"] < b]
+        if home:
+            e = min(w["end"], home[0][1] + slack)
+            if e - w["start"] >= 0.08:
+                w["end"] = round(e, 3)
+        out.append(w)
+    return out
+
+
 def _snap_min(env, t, lo, hi, hop=0.01):
     """Move a cut point to the quietest 10 ms within [lo, hi]."""
     a, b = max(int(lo / hop), 0), min(int(hi / hop), len(env) - 1)
@@ -142,7 +171,7 @@ def build_segments(words, rm, cuts_cfg, duration, fps, env=None, keep_regions=()
     ivs.sort()
     merged = [ivs[0]]
     for s, e in ivs[1:]:
-        if s <= merged[-1][1] + 0.08:  # micro-gaps sound choppy: keep them
+        if s <= merged[-1][1] + 0.2:  # tiny gaps make glitchy jump cuts: keep them
             merged[-1][1] = max(merged[-1][1], e)
         else:
             merged.append([s, e])

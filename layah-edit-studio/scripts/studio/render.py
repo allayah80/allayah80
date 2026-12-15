@@ -226,8 +226,44 @@ def process_audio(plan, proj: Path, base: Path) -> Path:
     samples = int(round(total * 48000))
     fc2 = ";".join(graph) + f";{last}{ln},aresample=48000,apad,atrim=end_sample={samples}[out]"
     run(["ffmpeg", "-y", *inputs, "-filter_complex", fc2, "-map", "[out]", "-c:a", "pcm_s16le", "-ar", "48000", out])
-    log(f"Audio cleaned and normalized to {lufs} LUFS (input measured {m['input_i']} LUFS)")
+    lag = _realign(base.parent / "base_audio.wav", out)
+    log(f"Audio cleaned and normalized to {lufs} LUFS (input measured {m['input_i']} LUFS)"
+        + (f"; filter delay of {lag / 48:.1f} ms corrected" if lag else ""))
     return out
+
+
+def _realign(ref: Path, processed: Path) -> int:
+    """Some filters (e.g. FFT noise reduction) delay the sound slightly. Measure the delay against
+    the unprocessed audio and shift it back, sample-exactly, so lips and voice stay in sync."""
+    def load(p):
+        with wave.open(str(p)) as w:
+            params = w.getparams()
+            x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, params.nchannels)
+        return params, x
+
+    _, a = load(ref)
+    params, b = load(processed)
+    am, bm = a.mean(axis=1).astype(np.float32), b.mean(axis=1).astype(np.float32)
+    n = min(len(am), len(bm), 48000 * 20)
+    if n < 48000:
+        return 0
+    start = int(np.argmax(np.convolve(np.abs(am), np.ones(4800), "valid")[: max(1, len(am) - n)])) if len(am) > n else 0
+    x, y = am[start:start + n], bm[start:start + n]
+    size = 1 << int(np.ceil(np.log2(2 * n)))
+    corr = np.fft.irfft(np.fft.rfft(y, size) * np.conj(np.fft.rfft(x, size)), size)
+    max_lag = 4800  # look up to 100 ms either way
+    window = np.concatenate([corr[-max_lag:], corr[:max_lag + 1]])
+    lag = int(np.argmax(window)) - max_lag
+    if abs(lag) < 24:  # under half a millisecond: nothing to fix
+        return 0
+    if lag > 0:   # processed audio is late: drop the first samples, pad the end
+        b = np.concatenate([b[lag:], np.zeros((lag, b.shape[1]), np.int16)])
+    else:
+        b = np.concatenate([np.zeros((-lag, b.shape[1]), np.int16), b[:lag]])
+    with wave.open(str(processed), "wb") as w:
+        w.setparams(params)
+        w.writeframes(b.astype(np.int16).tobytes())
+    return lag
 
 
 def noise_floor(src: Path) -> float:
